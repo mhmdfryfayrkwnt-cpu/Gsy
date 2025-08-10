@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>مشغل قنوات جزائرية</title>
+<style>
+  html, body {
+    height: 100%; margin: 0; background: #000; overflow: hidden;
+  }
+  .container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+  }
+  video#player {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #000;
+    display: block;
+  }
+  #channelList {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: 300px;
+    background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(6px);
+    overflow-y: auto;
+    transition: opacity 0.4s;
+    padding-top: 8px;
+    z-index: 10;
+  }
+  #channelList.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .channel {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .channel img {
+    width: 54px;
+    height: 54px;
+    border-radius: 8px;
+    margin-left: 10px;
+    object-fit: contain;
+    background: #fff;
+  }
+  .channel span {
+    color: #fff;
+    font-size: 16px;
+    user-select: none;
+  }
+  #errorOverlay {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 8px;
+    display: none;
+    z-index: 50;
+    max-width: 80%;
+    text-align: center;
+    font-size: 14px;
+  }
+  #unmuteBtn {
+    position: absolute;
+    left: 16px;
+    bottom: 20px;
+    z-index: 40;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    font-size: 14px;
+    border: none;
+    cursor: pointer;
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <video id="player" playsinline webkit-playsinline muted></video>
+
+  <div id="channelList">
+    <!-- 📢 قنوات الأخبار -->
+    <div class="channel" data-url="https://games1.elahmad.xyz/tv753_www.elahmad.com_ennahar/index.m3u8?token=f5fb082ea2a8111cff9f3b934c7faff5086af490-77950c6203c87f023abd0733f2b82412-1754830797-1754819997">
+      <img src="echorouk_news.jpg" alt="الشروق نيوز" />
+      <span>الشروق نيوز</span>
+    </div>
+    <div class="channel" data-url="https://games1.elahmad.xyz/tv753_www.elahmad.com_ennahar/index.m3u8?token=79c5b18e2aa50f9316c0225a6998aaf491eb1a20-abfa70c5f319d3b32f3d7b229c31b231-1754830698-1754819898">
+      <img src="nah.jpeg" alt="النهار TV" />
+      <span>النهار TV</span>
+    </div>
+    <div class="channel" data-url="https://games1.elahmad.xyz/tv753_www.elahmad.com_elheddaf/index.m3u8?token=cfa6f510a00f0936e1c9ea74f63ab5ae66846e83-a77ec11b51bcedd1e8c40c80a26d3589-1754830506-1754819706">
+      <img src="hdaf.jpeg" alt="دزاير نيوز" />
+      <span>الهداف TV</span>
+    </div>
+
+    <!-- 🎬 قنوات عامة وترفيهية -->
+    <div class="channel" data-url="https://games2.elahmad.xyz/tv753_www.elahmad.com_echorouk_tv/index.m3u8?token=2c8dd9f38b81bcef5e93c727a9c71a5f315d6caa-2dc3b105a78587e1da51cf479e5aafa8-1754828175-1754817375">
+      <img src="cho.jpeg" alt="الشروق TV" />
+      <span>الشروق TV</span>
+    </div>
+    <div class="channel" data-url="https://games1.elahmad.xyz/tv753_www.elahmad.com_elbilad_tv/index.m3u8?token=4d359a987f253a2451cce7774027126ba562acb8-2dac7882d377845310902d4f7eb1cad0-1754832502-1754821702">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/1/1a/Dzair_TV.png" alt="دزاير TV" />
+      <span>البلاد TV</span>
+    </div>
+    <div class="channel" data-url="https://games2.elahmad.xyz/tv753_www.elahmad.com_alegria_111/index.m3u8?token=33c6cf7050fc12833612934717fee6d355b253a9-c5b098488abdf9c39a84fbcfe165e9ac-1754831088-1754820288">
+      <img src="ola.png" alt="ENTV" />
+      <span>الجزائرية الأولى</span>
+    </div>
+    <div class="channel" data-url="https://games2.elahmad.xyz/tv753_www.elahmad.com_echorouk_tv/index.m3u8?token=2c8dd9f38b81bcef5e93c727a9c71a5f315d6caa-2dc3b105a78587e1da51cf479e5aafa8-1754828175-1754817375">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/5/5c/ENTV_Algeria_logo.png" alt="Algerie 3" />
+      <span>الجزائرية التانية</span>
+    </div>
+    <div class="channel" data-url="https://games2.elahmad.xyz/tv753_www.elahmad.com_echorouk_tv/index.m3u8?token=2c8dd9f38b81bcef5e93c727a9c71a5f315d6caa-2dc3b105a78587e1da51cf479e5aafa8-1754828175-1754817375">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/0/0a/Canal_Alg%C3%A9rie_logo.png" alt="Canal Algérie" />
+      <span>الجزائرية الرابعة</span>
+    </div>
+
+    <!-- 🕌 قنوات دينية -->
+    <div class="channel" data-url="https://games2.elahmad.xyz/tv753_www.elahmad.com_alegria_6/index.m3u8?token=ab375ce8a7acf759cf254de4761505e0c91364bd-370c7aa97ff787258e8479bd36410930-1754831263-1754820463">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/5/5c/ENTV_Algeria_logo.png" alt="Quran DZ" />
+      <span> الجزائرية السادسة</span>
+    </div>
+    <div class="channel" data-url="https://games2.elahmad.xyz/tv753_www.elahmad.com_echorouk_tv/index.m3u8?token=2c8dd9f38b81bcef5e93c727a9c71a5f315d6caa-2dc3b105a78587e1da51cf479e5aafa8-1754828175-1754817375">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/5/5c/ENTV_Algeria_logo.png" alt="Algerie 5" />
+      <span> الحياة TV</span>
+    </div>
+
+    <!-- 🎯 قنوات متخصصة -->
+    <div class="channel" data-url="https://games2.elahmad.xyz/tv753_www.elahmad.com_echorouk_tv/index.m3u8?token=2c8dd9f38b81bcef5e93c727a9c71a5f315d6caa-2dc3b105a78587e1da51cf479e5aafa8-1754828175-1754817375">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/f/fc/Beur_TV.png" alt="Beur TV" />
+      <span>Beur TV</span>
+    </div>
+    <div class="channel" data-url="https://games2.elahmad.xyz/tv753_www.elahmad.com_samira_tv/tracks-v1a1/mono.m3u8?token=b9c8cfba83d58f293019e99dce1afb5ecbdaa5f5-f163bc42dfead7dfa30eb02d8d619d51-1754831525-1754820725">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/5/5c/ENTV_Algeria_logo.png" alt="TV Tamazight" />
+      <span>سميرة TV</span>
+    </div>
+    <div class="channel" data-url="https://games2.elahmad.xyz/tv753_www.elahmad.com_el_fadjr_tv/tracks-v1a1/mono.m3u8?token=fc459da48727a99f09c729b77edef2b2f433fd3b-ac48896634b6b074c9f8448cfee5b9d2-1754831408-1754820608">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/5/5c/ENTV_Algeria_logo.png" alt="TV Coran" />
+      <span>الفجر TV</span>
+    </div>
+    <div class="channel" data-url="https://cdn.live.easybroadcast.io/abr_corp/66_al24_u4yga6h/playlist.m3u8">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/5/5c/ENTV_Algeria_logo.png" alt="Hoggar TV" />
+      <span>قناة الجزائر الدولية</span>
+    </div>
+  </div>
+
+  <div id="errorOverlay"></div>
+  <button id="unmuteBtn" style="display:none">إلغاء كتم الصوت</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<script>
+  const player = document.getElementById('player');
+  const channelList = document.getElementById('channelList');
+  const errorOverlay = document.getElementById('errorOverlay');
+  const unmuteBtn = document.getElementById('unmuteBtn');
+  let hideTimeout;
+  let hlsInstance = null;
+
+  function showError(text) {
+    console.error(text);
+    errorOverlay.textContent = text;
+    errorOverlay.style.display = 'block';
+    setTimeout(() => { errorOverlay.style.display = 'none'; }, 8000);
+  }
+
+  function destroyHls() {
+    try {
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+    } catch(e) { console.warn('destroyHls error', e); hlsInstance = null; }
+  }
+
+  function playChannel(url) {
+    destroyHls();
+    errorOverlay.style.display = 'none';
+
+    // محاولة جلب رابط البث لفحص الوصول (ليس ضروري)
+    fetch(url, { method:'GET', mode:'cors' })
+      .then(r => {
+        if (!r.ok) {
+          showError('خطأ HTTP عند الوصول إلى رابط البث: ' + r.status);
+        } else {
+          console.log('رابط البث متاح، بدء التشغيل...');
+        }
+      })
+      .catch(err => {
+        console.warn('فشل في جلب الرابط (قد يكون CORS أو حظر):', err);
+      });
+
+    if (Hls.isSupported()) {
+      hlsInstance = new Hls();
+      hlsInstance.on(Hls.Events.ERROR, function(event, data) {
+        console.error('خطأ HLS:', data);
+        showError('خطأ في البث: ' + (data.type || '') + ' - ' + (data.details || ''));
+      });
+      try {
+        hlsInstance.loadSource(url);
+        hlsInstance.attachMedia(player);
+        hlsInstance.on(Hls.Events.MANIFEST_PARSED, function() {
+          player.play().catch(err => {
+            console.warn('رفض التشغيل:', err);
+            showError('اضغط على الشاشة لتشغيل القناة.');
+            unmuteBtn.style.display = 'block';
+          });
+        });
+      } catch(e) {
+        console.error('خطأ أثناء تهيئة HLS:', e);
+        showError('خطأ في تهيئة مشغل الفيديو.');
+      }
+    } else if (player.canPlayType('application/vnd.apple.mpegurl')) {
+      player.src = url;
+      player.addEventListener('error', (e) => {
+        console.error('خطأ في عنصر الفيديو', e);
+        showError('رابط البث غير صالح أو محجوب.');
+      });
+      player.play().catch(err => {
+        console.warn('رفض التشغيل (نظامي):', err);
+        showError('اضغط لتشغيل القناة.');
+        unmuteBtn.style.display = 'block';
+      });
+    } else {
+      showError('المتصفح لا يدعم بث HLS، جرّب كروم أو متصفح حديث.');
+    }
+  }
+
+  // ربط القنوات للتشغيل عند النقر
+  document.querySelectorAll('.channel').forEach(ch => {
+    ch.addEventListener('click', () => {
+      const url = ch.dataset.url;
+      if (!url || url === 'ضع_الرابط_هنا') {
+        showError('يرجى إضافة رابط بث صالح لهذه القناة.');
+        return;
+      }
+      playChannel(url);
+      resetHideTimer();
+    });
+  });
+
+  // تشغيل أول قناة تلقائياً إن وجدت
+  const first = document.querySelector('.channel');
+  if (first && first.dataset.url && first.dataset.url !== 'ضع_الرابط_هنا') {
+    playChannel(first.dataset.url);
+  }
+
+  // إظهار وإخفاء قائمة القنوات تلقائيًا بعد 6 ثواني
+  function resetHideTimer() {
+    channelList.classList.remove('hidden');
+    clearTimeout(hideTimeout);
+    hideTimeout = setTimeout(() => channelList.classList.add('hidden'), 6000);
+  }
+  ['mousemove', 'touchstart', 'touchmove', 'click'].forEach(ev => {
+    document.body.addEventListener(ev, resetHideTimer, { passive: true });
+  });
+  resetHideTimer();
+
+  // إلغاء كتم الصوت عند اللمس أو الضغط على زر
+  document.body.addEventListener('touchstart', () => {
+    if (player.muted) {
+      player.muted = false;
+      unmuteBtn.style.display = 'none';
+      player.play().catch(() => {});
+    }
+  }, { passive: true });
+  unmuteBtn.addEventListener('click', () => {
+    player.muted = false;
+    unmuteBtn.style.display = 'none';
+    player.play().catch(() => {});
+  });
+
+  // تنظيف مشغل HLS عند إغلاق الصفحة
+  window.addEventListener('beforeunload', destroyHls);
+</script>
+</body>
+</html>
